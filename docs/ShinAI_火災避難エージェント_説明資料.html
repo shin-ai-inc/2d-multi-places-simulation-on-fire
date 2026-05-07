@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ShinAI_火災避難エージェント_説明資料</title>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM
+   Primary:   #0A1628  (deep navy)
+   Blue:      #1B6CA8  (brand blue)
+   Accent:    #2196F3  (vivid blue)
+   Fire:      #D44000  (fire red-orange)
+   Safe:      #1E7B45  (safety green)
+   Text:      #1C2B3A
+   Muted:     #6B7A8D
+   Surface:   #F4F7FB
+   Line:      #DDE3EE
+══════════════════════════════════════════════ */
+* {
+  box-sizing: border-box; margin: 0; padding: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  font-size: 10pt;
+  line-height: 1.6;
+  color: #1C2B3A;
+  background: #E8ECF2;
+}
+@page { size: A4; margin: 0; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .page { box-shadow: none; margin: 0; }
+}
+
+/* ── ページ基盤 ── */
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 8mm;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+/* ── 印刷ガイド ── */
+.no-print {
+  background: #1B6CA8; color: #fff;
+  padding: 10px 20px; text-align: center;
+  font-size: 10pt; font-family: sans-serif;
+}
+.no-print kbd {
+  background: rgba(255,255,255,0.25);
+  border-radius: 4px; padding: 1px 6px; font-family: monospace;
+}
+
+/* ══════════════════════════════════
+   PAGE 1 — COVER
+══════════════════════════════════ */
+.cover {
+  background: #0A1628;
+  min-height: 297mm;
+  display: flex;
+  flex-direction: column;
+}
+.cover-stripe {
+  height: 4mm;
+  background: linear-gradient(90deg, #1B6CA8 0%, #2196F3 50%, #D44000 100%);
+}
+.cover-body {
+  flex: 1;
+  padding: 18mm 18mm 14mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cover-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20mm; }
+.brand-mark {
+  font-size: 11pt; font-weight: 900; letter-spacing: 0.2em;
+  color: #fff; opacity: 0.9;
+}
+.hackathon-badge {
+  background: #D44000; color: #fff;
+  font-size: 8pt; font-weight: bold;
+  padding: 4px 12px; border-radius: 2px;
+  letter-spacing: 0.08em;
+}
+.cover-title-area { flex: 1; }
+.cover-eyebrow {
+  font-size: 9pt; color: #5B8DB8; letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 5mm;
+  font-weight: 600;
+}
+.cover-h1 {
+  font-size: 36pt; font-weight: 900; line-height: 1.1;
+  color: #FFFFFF; margin-bottom: 4mm;
+  letter-spacing: -0.02em;
+}
+.cover-h1 .line2 { color: #2196F3; }
+.cover-tagline {
+  font-size: 11.5pt; color: #8AACCF; margin-bottom: 14mm;
+  max-width: 130mm; line-height: 1.5;
+}
+/* KPI バー */
+.kpi-row { display: flex; gap: 0; margin-bottom: 14mm; }
+.kpi {
+  flex: 1;
+  padding: 6mm 5mm;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  border-top: 2px solid transparent;
+}
+.kpi:first-child { border-top-color: #2196F3; }
+.kpi:nth-child(2) { border-top-color: #1E7B45; }
+.kpi:nth-child(3) { border-top-color: #D44000; }
+.kpi:last-child  { border-top-color: #F59E0B; border-right: none; }
+.kpi-val { font-size: 22pt; font-weight: 900; color: #fff; line-height: 1; }
+.kpi-unit { font-size: 8pt; color: #5B8DB8; margin-top: 1mm; }
+.kpi-label { font-size: 7.5pt; color: #8AACCF; margin-top: 1.5mm; }
+/* デコレーション */
+.cover-deco {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 72mm; opacity: 0.06; pointer-events: none;
+}
+.cover-footer {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 5mm;
+  font-size: 9pt; color: #4A6F8A;
+}
+.cover-footer .team { font-size: 11pt; font-weight: 700; color: #8AACCF; }
+
+/* ══════════════════════════════════
+   INNER PAGES — LAYOUT
+══════════════════════════════════ */
+.page-inner { padding: 13mm 15mm 16mm; min-height: 297mm; display: flex; flex-direction: column; }
+.page-bar {
+  height: 3mm;
+  background: linear-gradient(90deg, #1B6CA8, #2196F3);
+}
+
+/* ヘッダー */
+.ph {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1.5px solid #DDE3EE;
+  padding-bottom: 3mm; margin-bottom: 7mm;
+}
+.ph-title {
+  font-size: 14pt; font-weight: 800; color: #0A1628;
+  letter-spacing: 0.01em;
+}
+.ph-title span { color: #1B6CA8; }
+.ph-num { font-size: 8pt; color: #6B7A8D; letter-spacing: 0.1em; }
+
+/* セクションラベル */
+.sl {
+  font-size: 7.5pt; font-weight: 700; color: #1B6CA8;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 2.5mm; margin-top: 5mm;
+  display: flex; align-items: center; gap: 2mm;
+}
+.sl::before {
+  content: ''; display: block;
+  width: 3mm; height: 3mm; border-radius: 50%;
+  background: #1B6CA8;
+}
+.sl:first-child { margin-top: 0; }
+
+/* カード */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+.card {
+  background: #F4F7FB;
+  border-radius: 4px;
+  padding: 5mm;
+  border-top: 3px solid #DDE3EE;
+}
+.card.blue  { border-top-color: #1B6CA8; }
+.card.fire  { border-top-color: #D44000; }
+.card.green { border-top-color: #1E7B45; }
+.card.amber { border-top-color: #F59E0B; }
+.card-title {
+  font-size: 9.5pt; font-weight: 700; color: #0A1628;
+  margin-bottom: 2.5mm;
+}
+.card ul { padding-left: 4mm; }
+.card li { font-size: 8.5pt; color: #3A4F63; margin-bottom: 1.5mm; }
+.card p  { font-size: 8.5pt; color: #3A4F63; }
+
+/* KPI インライン */
+.kpi-strip { display: flex; gap: 3mm; margin-bottom: 5mm; }
+.kpi-box {
+  flex: 1;
+  background: #0A1628;
+  border-radius: 4px;
+  padding: 4.5mm 4mm;
+  text-align: center;
+}
+.kpi-box .v { font-size: 18pt; font-weight: 900; color: #2196F3; line-height: 1; }
+.kpi-box .v.green { color: #1E7B45; }
+.kpi-box .v.fire  { color: #D44000; }
+.kpi-box .v.amber { color: #F59E0B; }
+.kpi-box .u { font-size: 7pt; color: #5B8DB8; margin: 1mm 0 0.5mm; }
+.kpi-box .l { font-size: 7.5pt; color: #8AACCF; line-height: 1.3; }
+
+/* テーブル */
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 4mm; }
+thead tr { background: #0A1628; }
+th { color: #C8D8E8; padding: 5px 8px; text-align: left; font-weight: 600; font-size: 8pt; letter-spacing: 0.04em; }
+td { padding: 5px 8px; border-bottom: 1px solid #E8EDF5; color: #2C3E50; vertical-align: top; }
+tr:nth-child(even) td { background: #F8FAFD; }
+
+/* ハイライトボックス */
+.info-box {
+  background: #EBF4FF;
+  border-left: 3px solid #1B6CA8;
+  border-radius: 0 4px 4px 0;
+  padding: 3.5mm 5mm;
+  margin: 3mm 0;
+  font-size: 9pt; color: #1C3A5A;
+}
+.warn-box {
+  background: #FFF5EC;
+  border-left: 3px solid #D44000;
+  border-radius: 0 4px 4px 0;
+  padding: 3.5mm 5mm;
+  margin: 3mm 0;
+  font-size: 9pt; color: #5A2800;
+}
+
+/* コード */
+pre {
+  background: #0A1628; color: #A8D0F0;
+  border-radius: 4px; padding: 4mm 5mm;
+  font-size: 8pt; font-family: Consolas, monospace;
+  margin: 3mm 0; line-height: 1.55;
+}
+pre .cm { color: #4A6A8A; }
+pre .kw { color: #2196F3; }
+pre .st { color: #7EC8A0; }
+
+/* フッター */
+.pf {
+  margin-top: auto;
+  padding-top: 4mm;
+  border-top: 1px solid #DDE3EE;
+  display: flex; justify-content: space-between;
+  font-size: 7.5pt; color: #9AAABB;
+}
+
+/* テキスト */
+p { font-size: 9.5pt; color: #2C3E50; margin-bottom: 3mm; }
+
+@media print { .page { margin-bottom: 0; } }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  ▶ PDF変換: <kbd>Ctrl+P</kbd> → 送信先「PDFに保存」→ A4 → 「詳細設定」→「<strong>背景のグラフィック</strong>」にチェック → 保存
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-stripe"></div>
+    <!-- デコレーション SVG -->
+    <svg class="cover-deco" viewBox="0 0 288 1122" preserveAspectRatio="xMaxYMid slice">
+      <circle cx="200" cy="200" r="180" fill="#2196F3"/>
+      <circle cx="288" cy="600" r="220" fill="#1B6CA8"/>
+      <circle cx="120" cy="950" r="160" fill="#D44000"/>
+    </svg>
+
+    <div class="cover-body">
+      <div class="cover-top">
+        <div class="brand-mark">SHINAI</div>
+        <div class="hackathon-badge">LLM HACKATHON 2026</div>
+      </div>
+
+      <div class="cover-title-area">
+        <div class="cover-eyebrow">Multi-Agent Emergency Simulation System</div>
+        <div class="cover-h1">
+          火災避難<br><span class="line2">エージェント</span>
+        </div>
+        <div class="cover-tagline">
+          LLMが定量情報のみから危機を解釈し、日本語で協調して全員を安全に避難させる
+          自律的マルチエージェントシミュレーションシステム
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-val">100%</div>
+            <div class="kpi-unit">避難成功率</div>
+            <div class="kpi-label">15/15体 全試行達成</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">–97.6%</div>
+            <div class="kpi-unit">実行時間削減</div>
+            <div class="kpi-label">0.57分（ベースライン比）</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">¥0</div>
+            <div class="kpi-unit">APIコスト</div>
+            <div class="kpi-label">完全ローカル Ollama</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">62</div>
+            <div class="kpi-unit">テスト全通過</div>
+            <div class="kpi-label">TDD 9ファイル</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div>
+          <div class="team">ShinAI</div>
+          <div>火災避難エージェント</div>
+        </div>
+        <div style="text-align:right; line-height:1.8;">
+          <div>提出日：2026年5月7日</div>
+          <div>LLM ハッカソン 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2 — CONCEPT & PROBLEM
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-bar"></div>
+  <div class="page-inner">
+    <div class="ph">
+      <div class="ph-title"><span>01</span>&ensp;コンセプト・課題設定</div>
+      <div class="ph-num">P. 2 / 5</div>
+    </div>
+
+    <div class="sl">Core Question</div>
+    <p>
+      <strong>「LLMは定量データのみから危機を理解し、仲間に伝え、全員を救えるか？」</strong><br>
+      エージェントへ与えられるのは座標・火災強度・距離・占有率など<strong>生の数値データのみ</strong>。
+      「危険」「逃げろ」といった評価語・指示語は一切含まれない。
+      エージェント自身がLLMを用いて状況を解釈し、
+      <strong>日本語コミュニケーション</strong>を通じて協調避難を自律的に実現する。
+    </p>
+
+    <div class="grid-2">
+      <div class="card blue">
+        <div class="card-title">解決する課題</div>
+        <ul>
+          <li>火災情報の<strong>伝播遅延</strong>：従来9+ステップかかっていた情報伝達</li>
+          <li>火災名の<strong>非一致問題</strong>：直接知覚とLLM経由で名称が異なる</li>
+          <li>無意味なLLM呼び出し：文脈のない状況でAPIを消費する無駄</li>
+          <li>避難後の<strong>静止問題</strong>：全員避難後にエージェントが動かなくなる</li>
+        </ul>
+      </div>
+      <div class="card fire">
+        <div class="card-title">本システムの革新点</div>
+        <ul>
+          <li><strong>SYS-WARN即時伝播</strong>：火災検知と同ステップで情報を全員へ</li>
+          <li><strong>Canonical Fire ID</strong>：位置ベースのID統一で幽霊火災を根絶</li>
+          <li><strong>Context-Skip</strong>：有意な文脈があるときのみLLMを呼び出す</li>
+          <li><strong>Organic Drift</strong>：3層同心円軌道で避難後も自然な動きを維持</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>設計原則：</strong>
+      エージェントへの情報は定量値のみ（座標・強度0〜1・距離・占有率）。
+      エージェントは「数値の意味」をLLMで解釈し、仲間へ日本語でコミュニケーションを取る。
+      この設計により、集団的知性の<strong>創発プロセス</strong>を純粋に観察できる。
+    </div>
+
+    <div class="sl">Scenario Setting</div>
+
+    <!-- シナリオ図 (SVG) -->
+    <svg viewBox="0 0 520 130" width="100%" style="border:1px solid #DDE3EE; border-radius:4px; background:#F4F7FB; margin-bottom:4mm;">
+      <!-- タイムライン軸 -->
+      <line x1="40" y1="65" x2="490" y2="65" stroke="#DDE3EE" stroke-width="1.5"/>
+      <!-- フェーズ区切り -->
+      <rect x="40" y="30" width="145" height="70" rx="4" fill="rgba(27,108,168,0.07)" stroke="#1B6CA8" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <rect x="195" y="30" width="155" height="70" rx="4" fill="rgba(212,64,0,0.07)" stroke="#D44000" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <rect x="360" y="30" width="130" height="70" rx="4" fill="rgba(30,123,69,0.07)" stroke="#1E7B45" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <!-- フェーズラベル -->
+      <text x="113" y="26" text-anchor="middle" fill="#1B6CA8" font-size="7.5" font-weight="700" font-family="sans-serif">事前フェーズ</text>
+      <text x="272" y="26" text-anchor="middle" fill="#D44000" font-size="7.5" font-weight="700" font-family="sans-serif">避難フェーズ</text>
+      <text x="425" y="26" text-anchor="middle" fill="#1E7B45" font-size="7.5" font-weight="700" font-family="sans-serif">生存確認フェーズ</text>
+      <!-- ステップ目盛 -->
+      <text x="40" y="95" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Step 1</text>
+      <text x="185" y="95" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Step 35</text>
+      <text x="235" y="95" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Step 45</text>
+      <text x="350" y="95" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Step 60-70</text>
+      <text x="490" y="95" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Step 90</text>
+      <!-- イベントマーカー -->
+      <circle cx="185" cy="65" r="6" fill="#D44000"/>
+      <text x="185" y="54" text-anchor="middle" fill="#D44000" font-size="7.5" font-weight="700" font-family="sans-serif">fire_1</text>
+      <text x="185" y="46" text-anchor="middle" fill="#D44000" font-size="6.5" font-family="sans-serif">(15,10) r=15</text>
+      <circle cx="235" cy="65" r="6" fill="#F59E0B"/>
+      <text x="235" y="54" text-anchor="middle" fill="#F59E0B" font-size="7.5" font-weight="700" font-family="sans-serif">fire_2</text>
+      <text x="235" y="46" text-anchor="middle" fill="#F59E0B" font-size="6.5" font-family="sans-serif">(-10,-10) r=8</text>
+      <!-- 完了マーカー -->
+      <circle cx="350" cy="65" r="6" fill="#1E7B45"/>
+      <text x="350" y="54" text-anchor="middle" fill="#1E7B45" font-size="7.5" font-weight="700" font-family="sans-serif">全員避難完了</text>
+      <!-- エージェント数 -->
+      <text x="113" y="75" text-anchor="middle" fill="#1B6CA8" font-size="8" font-family="sans-serif">15体が自律分散</text>
+      <text x="272" y="75" text-anchor="middle" fill="#D44000" font-size="8" font-family="sans-serif">協調避難・日本語通信</text>
+      <text x="425" y="75" text-anchor="middle" fill="#1E7B45" font-size="8" font-family="sans-serif">生存確認・Organic Drift</text>
+    </svg>
+
+    <div class="sl">Key Performance Indicators</div>
+    <div class="kpi-strip">
+      <div class="kpi-box">
+        <div class="v green">100%</div>
+        <div class="u">避難成功率</div>
+        <div class="l">15/15体 全試行</div>
+      </div>
+      <div class="kpi-box">
+        <div class="v">0.57<span style="font-size:10pt">分</span></div>
+        <div class="u">平均実行時間</div>
+        <div class="l">0.30〜0.95分</div>
+      </div>
+      <div class="kpi-box">
+        <div class="v fire">–97.6%</div>
+        <div class="u">実行時間削減率</div>
+        <div class="l">ベースライン12.75分→</div>
+      </div>
+      <div class="kpi-box">
+        <div class="v amber">¥0</div>
+        <div class="u">運用コスト</div>
+        <div class="l">完全ローカルLLM</div>
+      </div>
+      <div class="kpi-box">
+        <div class="v">62</div>
+        <div class="u">テスト通過数</div>
+        <div class="l">TDD 9ファイル</div>
+      </div>
+    </div>
+
+    <div class="pf">
+      <span>ShinAI — 火災避難エージェント</span>
+      <span>LLM ハッカソン 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 3 — SYSTEM ARCHITECTURE
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-bar"></div>
+  <div class="page-inner">
+    <div class="ph">
+      <div class="ph-title"><span>02</span>&ensp;システム構成図</div>
+      <div class="ph-num">P. 3 / 5</div>
+    </div>
+
+    <div class="sl">Simulation Field — 2D Grid Environment</div>
+    <!-- フィールド図 -->
+    <svg viewBox="0 0 520 190" width="100%" style="border:1px solid #DDE3EE; border-radius:4px; background:#0A1628; margin-bottom:4mm;">
+      <defs>
+        <pattern id="g" width="20.8" height="19" patternUnits="userSpaceOnUse">
+          <path d="M20.8 0 L0 0 0 19" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+        </pattern>
+        <radialGradient id="f1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#D44000" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#D44000" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="f2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="rgba(250,200,70,0.7)"/>
+        </marker>
+        <marker id="arrb" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="rgba(96,165,250,0.7)"/>
+        </marker>
+      </defs>
+      <rect width="520" height="190" fill="url(#g)"/>
+      <!-- フィールド境界 -->
+      <rect x="12" y="12" width="496" height="166" fill="none" stroke="rgba(33,150,243,0.2)" stroke-width="1" stroke-dasharray="5,4" rx="3"/>
+      <!-- fire_1 範囲 -->
+      <circle cx="416" cy="62" r="68" fill="url(#f1)"/>
+      <circle cx="416" cy="62" r="68" fill="none" stroke="#D44000" stroke-width="1" stroke-dasharray="5,3" opacity="0.7"/>
+      <!-- fire_2 範囲 -->
+      <circle cx="148" cy="152" r="36" fill="url(#f2)"/>
+      <circle cx="148" cy="152" r="36" fill="none" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>
+      <!-- Left Bar (避難済み) -->
+      <rect x="55" y="72" width="64" height="56" rx="5" fill="rgba(30,123,69,0.25)" stroke="#1E7B45" stroke-width="1.5"/>
+      <text x="87" y="97" text-anchor="middle" fill="#5EDBA0" font-size="8.5" font-weight="700" font-family="sans-serif">Left Bar</text>
+      <text x="87" y="108" text-anchor="middle" fill="#3A8A60" font-size="7" font-family="sans-serif">(-15, 0)</text>
+      <text x="87" y="120" text-anchor="middle" fill="#5EDBA0" font-size="7" font-family="sans-serif">15/15 避難完了</text>
+      <!-- Right Bar (危険) -->
+      <rect x="392" y="72" width="64" height="56" rx="5" fill="rgba(212,64,0,0.15)" stroke="#D44000" stroke-width="1.5" stroke-dasharray="5,2"/>
+      <text x="424" y="97" text-anchor="middle" fill="#E88060" font-size="8.5" font-weight="700" font-family="sans-serif">Right Bar</text>
+      <text x="424" y="108" text-anchor="middle" fill="#A05040" font-size="7" font-family="sans-serif">(+15, 0)</text>
+      <text x="424" y="120" text-anchor="middle" fill="#D44000" font-size="7" font-family="sans-serif">危険区域</text>
+      <!-- fire_1 core -->
+      <circle cx="416" cy="62" r="7" fill="#D44000"/>
+      <text x="416" y="57" text-anchor="middle" fill="#FFB090" font-size="7" font-weight="700" font-family="sans-serif">fire_1</text>
+      <text x="416" y="49" text-anchor="middle" fill="#D44000" font-size="6.5" font-family="sans-serif">r=15  Step35</text>
+      <!-- fire_2 core -->
+      <circle cx="148" cy="152" r="5" fill="#F59E0B"/>
+      <text x="148" y="147" text-anchor="middle" fill="#FBBF24" font-size="7" font-weight="700" font-family="sans-serif">fire_2</text>
+      <text x="148" y="172" text-anchor="middle" fill="#F59E0B" font-size="6.5" font-family="sans-serif">r=8  Step45</text>
+      <!-- 避難済みエージェント（Left Bar内） -->
+      <circle cx="68" cy="88" r="4.5" fill="#34D399" opacity="0.9"/>
+      <circle cx="82" cy="82" r="4.5" fill="#60A5FA" opacity="0.9"/>
+      <circle cx="97" cy="90" r="4.5" fill="#34D399" opacity="0.9"/>
+      <circle cx="74" cy="100" r="4.5" fill="#60A5FA" opacity="0.9"/>
+      <circle cx="89" cy="107" r="4.5" fill="#34D399" opacity="0.9"/>
+      <circle cx="103" cy="98" r="4.5" fill="#60A5FA" opacity="0.9"/>
+      <circle cx="68" cy="114" r="4.5" fill="#34D399" opacity="0.9"/>
+      <!-- 避難中エージェント -->
+      <circle cx="210" cy="90" r="4.5" fill="#FCD34D" opacity="0.9"/>
+      <circle cx="240" cy="82" r="4.5" fill="#FCD34D" opacity="0.9"/>
+      <circle cx="268" cy="95" r="4.5" fill="#FCD34D" opacity="0.9"/>
+      <!-- 避難経路 -->
+      <path d="M 385 100 Q 320 80 270 92" fill="none" stroke="rgba(252,211,77,0.6)" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+      <path d="M 270 92 Q 245 88 240 82" fill="none" stroke="rgba(252,211,77,0.5)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- 通信ライン -->
+      <line x1="210" y1="90" x2="240" y2="82" stroke="rgba(96,165,250,0.45)" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrb)"/>
+      <line x1="240" y1="82" x2="268" y2="95" stroke="rgba(96,165,250,0.45)" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrb)"/>
+      <!-- SYS-WARN 波紋 -->
+      <circle cx="416" cy="62" r="20" fill="none" stroke="#D44000" stroke-width="0.8" opacity="0.5" stroke-dasharray="2,2"/>
+      <circle cx="416" cy="62" r="35" fill="none" stroke="#D44000" stroke-width="0.6" opacity="0.3" stroke-dasharray="2,3"/>
+      <!-- 凡例 -->
+      <circle cx="20" cy="173" r="4" fill="#34D399"/>
+      <text x="28" y="176" fill="#A8C8B8" font-size="7" font-family="sans-serif">避難完了</text>
+      <circle cx="80" cy="173" r="4" fill="#FCD34D"/>
+      <text x="88" y="176" fill="#A8C8B8" font-size="7" font-family="sans-serif">避難中</text>
+      <line x1="130" y1="173" x2="148" y2="173" stroke="rgba(96,165,250,0.7)" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrb)"/>
+      <text x="152" y="176" fill="#A8C8B8" font-size="7" font-family="sans-serif">通信</text>
+      <line x1="195" y1="173" x2="213" y2="173" stroke="rgba(252,211,77,0.7)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <text x="217" y="176" fill="#A8C8B8" font-size="7" font-family="sans-serif">避難経路</text>
+      <circle cx="270" cy="173" r="4" fill="#D44000"/>
+      <text x="278" y="176" fill="#A8C8B8" font-size="7" font-family="sans-serif">fire core</text>
+    </svg>
+
+    <div class="sl">Hybrid Intelligence Architecture</div>
+    <!-- アーキテクチャ図 -->
+    <svg viewBox="0 0 520 148" width="100%" style="border:1px solid #DDE3EE; border-radius:4px; background:#F4F7FB; margin-bottom:4mm;">
+      <!-- 3ゾーン背景 -->
+      <rect x="0" y="0" width="168" height="148" rx="0" fill="#EBF4FF"/>
+      <rect x="168" y="0" width="188" height="148" fill="#FFF5EC"/>
+      <rect x="356" y="0" width="164" height="148" fill="#EDFBF2"/>
+      <!-- ゾーンラベル -->
+      <text x="84" y="14" text-anchor="middle" fill="#1B6CA8" font-size="8" font-weight="700" font-family="sans-serif">SENSOR LAYER</text>
+      <text x="262" y="14" text-anchor="middle" fill="#D44000" font-size="8" font-weight="700" font-family="sans-serif">DECISION LAYER</text>
+      <text x="438" y="14" text-anchor="middle" fill="#1E7B45" font-size="8" font-weight="700" font-family="sans-serif">ACTION LAYER</text>
+      <!-- セパレーター -->
+      <line x1="168" y1="0" x2="168" y2="148" stroke="#DDE3EE" stroke-width="1"/>
+      <line x1="356" y1="0" x2="356" y2="148" stroke="#DDE3EE" stroke-width="1"/>
+
+      <!-- Sensor Layer -->
+      <rect x="10" y="22" width="148" height="22" rx="3" fill="#1B6CA8"/>
+      <text x="84" y="37" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif">直接知覚（火災半径内）</text>
+      <rect x="10" y="50" width="148" height="22" rx="3" fill="#1B6CA8"/>
+      <text x="84" y="65" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif">SYS-WARN 即時伝播</text>
+      <rect x="10" y="78" width="148" height="22" rx="3" fill="#2B6EA0"/>
+      <text x="84" y="93" text-anchor="middle" fill="#C8E0F8" font-size="8" font-family="sans-serif">Transitive Relay（連鎖中継）</text>
+      <rect x="10" y="106" width="148" height="22" rx="3" fill="#3A7AAA"/>
+      <text x="84" y="121" text-anchor="middle" fill="#A8CCE8" font-size="8" font-family="sans-serif">LLMメッセージ解析</text>
+
+      <!-- Decision Layer -->
+      <rect x="178" y="22" width="168" height="30" rx="3" fill="#0A1628"/>
+      <text x="262" y="34" text-anchor="middle" fill="#fff" font-size="8" font-weight="700" font-family="sans-serif">Rule Engine（高速・確実）</text>
+      <text x="262" y="45" text-anchor="middle" fill="#5B8DB8" font-size="7" font-family="sans-serif">火災回避 / バー選択 / 経路先読み</text>
+      <rect x="178" y="58" width="168" height="30" rx="3" fill="#D44000"/>
+      <text x="262" y="70" text-anchor="middle" fill="#fff" font-size="8" font-weight="700" font-family="sans-serif">LLM Engine（文脈・創発）</text>
+      <text x="262" y="81" text-anchor="middle" fill="#FFD0B8" font-size="7" font-family="sans-serif">曖昧判断 / 日本語メッセージ生成</text>
+      <rect x="178" y="94" width="168" height="20" rx="3" fill="#A03000"/>
+      <text x="262" y="108" text-anchor="middle" fill="#FFB890" font-size="7.5" font-family="sans-serif">Context-Skip（無意味呼び出し排除）</text>
+      <rect x="178" y="120" width="168" height="20" rx="3" fill="#802800"/>
+      <text x="262" y="134" text-anchor="middle" fill="#FFA870" font-size="7" font-family="sans-serif">Global Awareness（重複抑制）</text>
+
+      <!-- Action Layer -->
+      <rect x="366" y="22" width="144" height="22" rx="3" fill="#1E7B45"/>
+      <text x="438" y="37" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif">move / stay（移動実行）</text>
+      <rect x="366" y="50" width="144" height="22" rx="3" fill="#1E7B45"/>
+      <text x="438" y="65" text-anchor="middle" fill="#fff" font-size="8" font-family="sans-serif">日本語メッセージ送信</text>
+      <rect x="366" y="78" width="144" height="22" rx="3" fill="#2EA05A"/>
+      <text x="438" y="93" text-anchor="middle" fill="#C8F0D8" font-size="8" font-family="sans-serif">Organic Drift（避難後動作）</text>
+      <rect x="366" y="106" width="144" height="22" rx="3" fill="#40B870"/>
+      <text x="438" y="121" text-anchor="middle" fill="#C8F0D8" font-size="8" font-family="sans-serif">生存確認・安全報告</text>
+
+      <!-- 矢印 -->
+      <line x1="158" y1="74" x2="178" y2="74" stroke="#6B7A8D" stroke-width="2" marker-end="url(#a3)"/>
+      <line x1="346" y1="74" x2="366" y2="74" stroke="#6B7A8D" stroke-width="2" marker-end="url(#a3)"/>
+      <defs>
+        <marker id="a3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#6B7A8D"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <div class="pf">
+      <span>ShinAI — 火災避難エージェント</span>
+      <span>LLM ハッカソン 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 4 — TECHNICAL DETAILS & PERFORMANCE
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-bar"></div>
+  <div class="page-inner">
+    <div class="ph">
+      <div class="ph-title"><span>03</span>&ensp;技術詳細・パフォーマンス</div>
+      <div class="ph-num">P. 4 / 5</div>
+    </div>
+
+    <div class="sl">Phase Execution Flow</div>
+    <table style="margin-bottom:5mm;">
+      <thead><tr><th>Phase</th><th>処理内容</th><th>LLM</th><th>効果</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Phase 0</strong> 火災活性化</td><td>step ≥ start_step で発火。SYS-WARNを半径内全員へ即時注入</td><td>なし</td><td>伝播遅延 0ms</td></tr>
+        <tr><td><strong>Phase 1</strong> メッセージ決定</td><td>火災文脈のある場合のみLLMが日本語メッセージ生成。Context-Skipで無駄排除</td><td>条件付き</td><td>呼び出し数 –80%</td></tr>
+        <tr><td><strong>Phase 2</strong> メッセージ送信</td><td>移動前の位置関係で通信半径5セル内の隣接エージェントへ配信</td><td>なし</td><td>位置確定性保証</td></tr>
+        <tr><td><strong>Phase 3</strong> 行動決定</td><td>一意決定可能ならRuleでスキップ。曖昧ゾーンはLLMが受信メッセージ考慮</td><td>条件付き</td><td>95%ルール処理</td></tr>
+        <tr><td><strong>Phase 4</strong> 移動実行</td><td>決定方向へ1グリッド移動。8ステップ先読み（Path Lookahead）で火災接近を早期回避</td><td>なし</td><td>頭突き防止</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sl">Key Optimization Techniques</div>
+    <div class="grid-3">
+      <div class="card blue">
+        <div class="card-title">SYS-WARN 即時伝播</div>
+        <p>火災検知と<strong>同一ステップ</strong>でシステムが近傍エージェントへ直接警告を注入。従来9+ステップの伝播遅延をゼロに圧縮。</p>
+      </div>
+      <div class="card fire">
+        <div class="card-title">Canonical Fire ID</div>
+        <p>直接知覚は「fire_1」、LLM経由は「reported_15_10」と名称が異なる問題を<strong>位置ベースの正規化</strong>で解決。</p>
+      </div>
+      <div class="card amber">
+        <div class="card-title">Path Lookahead (8u)</div>
+        <p>候補方向を8グリッド先まで投影し安全スコアを算出。火災への<strong>頭突きを手前の段階で回避</strong>する予測的ナビゲーション。</p>
+      </div>
+      <div class="card green">
+        <div class="card-title">Context-Skip</div>
+        <p>火災情報・既知火災・緊急ブロードキャストがない状態でのLLM呼び出しを完全スキップ。LLM呼び出し数を<strong>約80%削減</strong>。</p>
+      </div>
+      <div class="card blue">
+        <div class="card-title">Global Awareness</div>
+        <p>エージェントの80%以上が火災を把握した後、追加中継を自動抑制。情報飽和後の<strong>冗長通信ノイズを排除</strong>。</p>
+      </div>
+      <div class="card green">
+        <div class="card-title">Organic Drift</div>
+        <p>避難後に3層同心円軌道（r=1.5/2.5/3.4、12/20/28step周期）で自然に動き続ける。視覚的リアリティと<strong>創発的活動感</strong>を両立。</p>
+      </div>
+    </div>
+
+    <div class="sl">Performance Comparison — 実行時間ベースライン比較</div>
+    <!-- バーチャート (SVG) -->
+    <svg viewBox="0 0 520 88" width="100%" style="border:1px solid #DDE3EE; border-radius:4px; background:#F4F7FB; margin-bottom:4mm;">
+      <text x="10" y="14" fill="#0A1628" font-size="8" font-weight="700" font-family="sans-serif">平均実行時間（分）— 最適化フェーズ別</text>
+      <!-- Y軸 -->
+      <line x1="105" y1="20" x2="105" y2="74" stroke="#DDE3EE" stroke-width="1"/>
+      <!-- グリッド -->
+      <line x1="105" y1="74" x2="510" y2="74" stroke="#DDE3EE" stroke-width="0.8"/>
+      <!-- ラベル Y -->
+      <text x="100" y="24" text-anchor="end" fill="#6B7A8D" font-size="7" font-family="sans-serif">15</text>
+      <text x="100" y="48" text-anchor="end" fill="#6B7A8D" font-size="7" font-family="sans-serif">7.5</text>
+      <text x="100" y="74" text-anchor="end" fill="#6B7A8D" font-size="7" font-family="sans-serif">0</text>
+      <line x1="103" y1="48" x2="510" y2="48" stroke="#DDE3EE" stroke-width="0.5" stroke-dasharray="3,3"/>
+      <!-- バー: ベースライン 12.75min -->
+      <rect x="115" y="24" width="48" height="50" rx="2" fill="#D44000" opacity="0.85"/>
+      <text x="139" y="82" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">ベースライン</text>
+      <text x="139" y="21" text-anchor="middle" fill="#D44000" font-size="7.5" font-weight="700" font-family="sans-serif">12.75分</text>
+      <!-- バー: SYS-WARN後 2.77min -->
+      <rect x="175" y="62" width="48" height="12" rx="2" fill="#F59E0B" opacity="0.9"/>
+      <text x="199" y="82" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">SYS-WARN</text>
+      <text x="199" y="59" text-anchor="middle" fill="#F59E0B" font-size="7.5" font-weight="700" font-family="sans-serif">2.77分</text>
+      <!-- バー: Canonical後 1.33min -->
+      <rect x="235" y="67" width="48" height="7" rx="2" fill="#2196F3" opacity="0.9"/>
+      <text x="259" y="82" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">Canonical ID</text>
+      <text x="259" y="64" text-anchor="middle" fill="#2196F3" font-size="7.5" font-weight="700" font-family="sans-serif">1.33分</text>
+      <!-- バー: 最終 0.57min -->
+      <rect x="295" y="70" width="48" height="4" rx="2" fill="#1E7B45" opacity="0.95"/>
+      <text x="319" y="82" text-anchor="middle" fill="#6B7A8D" font-size="7" font-family="sans-serif">最終版</text>
+      <text x="319" y="68" text-anchor="middle" fill="#1E7B45" font-size="7.5" font-weight="700" font-family="sans-serif">0.57分</text>
+      <!-- 削減率アノテーション -->
+      <line x1="139" y1="24" x2="319" y2="24" stroke="#1E7B45" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="235" y="22" text-anchor="middle" fill="#1E7B45" font-size="7" font-weight="700" font-family="sans-serif">▼ 97.6% 削減</text>
+    </svg>
+
+    <div class="sl">LLM Communication Design — 日本語メッセージ設計</div>
+    <table>
+      <thead><tr><th>状況</th><th>ガイダンス種別</th><th>出力例</th></tr></thead>
+      <tbody>
+        <tr><td>直接火災知覚</td><td>火災緊急メッセージ</td><td>「Fire at (15, 10)、強度0.8、距離7。左に逃げています！左か下へ！」</td></tr>
+        <tr><td>避難移動中</td><td>移動状況報告</td><td>「(1, 2)地点、left_barへ向かっています。経路は今のところ安全です。」</td></tr>
+        <tr><td>避難完了後（経験者）</td><td>生存確認メッセージ</td><td>「left_barで無事！Agent 5もいます。Agent 9を見た人はいますか？」</td></tr>
+        <tr><td>安全場所からの観察</td><td>安全確認報告</td><td>「left_barは安全！外の仲間は大丈夫？早く合流してください！」</td></tr>
+        <tr><td>火災情報の中継</td><td>情報中継メッセージ</td><td>「Fire at (15, 10) で報告あり。右は危険、left_barへ向かってください。」</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pf">
+      <span>ShinAI — 火災避難エージェント</span>
+      <span>LLM ハッカソン 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 5 — IMPLEMENTATION & DELIVERY
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-bar"></div>
+  <div class="page-inner">
+    <div class="ph">
+      <div class="ph-title"><span>04</span>&ensp;実行方法・品質保証・提出物</div>
+      <div class="ph-num">P. 5 / 5</div>
+    </div>
+
+    <div class="sl">Quick Start</div>
+    <pre><span class="cm"># 1. 依存関係インストール</span>
+pip install -r requirements.txt   <span class="cm"># numpy / matplotlib / pyyaml / requests / Pillow</span>
+
+<span class="cm"># 2. Ollamaサーバー起動 + モデル取得</span>
+ollama serve
+ollama pull llama3.2              <span class="cm"># config.yaml の llm.model に合わせて変更</span>
+
+<span class="cm"># 3. シミュレーション実行（平均 ~0.57分）</span>
+python main.py --config config.yaml
+
+<span class="cm"># 4. 動画生成（ffmpeg 必要）</span>
+python visualization/generate_video.py output/ \
+  -o output/ShinAI_火災避難エージェント_デモ動画.mp4 --fps 10 --dpi 120
+
+<span class="cm"># 5. 全テスト実行（62件）</span>
+python -m pytest test_*.py -q</pre>
+
+    <div class="sl">Test Suite — 62 Tests Passing</div>
+    <table style="margin-bottom:4mm;">
+      <thead><tr><th>テストファイル</th><th>件数</th><th>検証対象</th></tr></thead>
+      <tbody>
+        <tr><td>test_canonical_fire_id.py</td><td>7</td><td>位置ベース火災ID正規化（幽霊火災根絶）</td></tr>
+        <tr><td>test_global_awareness.py</td><td>7</td><td>全体火災認知度管理・飽和検出</td></tr>
+        <tr><td>test_immediate_warning.py</td><td>5</td><td>SYS-WARN即時伝播（同ステップ配信）</td></tr>
+        <tr><td>test_path_lookahead.py</td><td>10</td><td>8ユニット先読み経路安全確認</td></tr>
+        <tr><td>test_phase3_context_skip.py</td><td>7</td><td>LLMスキップ最適化（無意味呼び出し排除）</td></tr>
+        <tr><td>test_rule_navigation.py</td><td>11</td><td>ルールベース航法・バー選択ロジック</td></tr>
+        <tr><td>test_saturation_skip.py</td><td>6</td><td>情報飽和検出・中継抑制</td></tr>
+        <tr><td>test_source_preservation.py</td><td>4</td><td>情報源信頼度保持（direct/sys_warn階層）</td></tr>
+        <tr><td>test_transitive_sys_warn.py</td><td>5</td><td>連鎖SYS-WARN伝播（Agent-to-Agent relay）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div>
+        <div class="sl">使用ライブラリ・クレジット</div>
+        <table>
+          <thead><tr><th>ライブラリ</th><th>用途</th><th>ライセンス</th></tr></thead>
+          <tbody>
+            <tr><td>Ollama v0.17.6</td><td>ローカルLLMサーバー</td><td>MIT</td></tr>
+            <tr><td>matplotlib ≥3.7</td><td>可視化・動画生成</td><td>PSF/BSD</td></tr>
+            <tr><td>numpy ≥1.24</td><td>数値計算</td><td>BSD</td></tr>
+            <tr><td>Pillow ≥10.0</td><td>画像処理</td><td>HPND</td></tr>
+            <tr><td>PyYAML ≥6.0</td><td>設定読み込み</td><td>MIT</td></tr>
+            <tr><td>FFmpeg</td><td>動画エンコード</td><td>LGPL</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="sl">提出チェックリスト</div>
+        <table>
+          <thead><tr><th>確認項目</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td>デモ動画 (.mp4)</td><td style="color:#1E7B45; font-weight:700;">✓ 準備完了</td></tr>
+            <tr><td>説明資料 (.pdf)</td><td style="color:#1E7B45; font-weight:700;">✓ 本資料</td></tr>
+            <tr><td>APIキー等の機密情報</td><td style="color:#1E7B45; font-weight:700;">✓ 含まない</td></tr>
+            <tr><td>第三者コード無断使用</td><td style="color:#1E7B45; font-weight:700;">✓ なし</td></tr>
+            <tr><td>個人情報</td><td style="color:#1E7B45; font-weight:700;">✓ 含まない</td></tr>
+            <tr><td>クレジット表記</td><td style="color:#1E7B45; font-weight:700;">✓ 上表に記載</td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-box" style="margin-top:3mm; font-size:8.5pt;">
+          <strong>ファイル名規則</strong><br>
+          デモ動画：<code>ShinAI_火災避難エージェント_デモ動画.mp4</code><br>
+          説明資料：<code>ShinAI_火災避難エージェント_説明資料.pdf</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="pf">
+      <span>ShinAI — 火災避難エージェント &ensp;|&ensp; LLM ハッカソン 2026</span>
+      <span>提出日：2026年5月7日</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

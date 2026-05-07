@@ -1,61 +1,17 @@
-# ── 生成物 (シミュレーション出力) ───────────────────────────
-output/
-output_*/
-*.png
-*.mp4
+# ── シミュレーション生成物 ────────────────────────────────
+output/*
+!output/.gitkeep
 
-# ── ログ・データファイル ─────────────────────────────────────
+# ── ログ・データファイル ──────────────────────────────────
 *.log
 *.jsonl
-run_analysis_data.json
+*.json
 
-# ── バックアップ・原版ファイル ───────────────────────────────
-*.backup*
-*.backup_*
-agent_original.py
-simulation.py.backup_before_bio_opt
+# ── 動画・画像 ────────────────────────────────────────────
+*.mp4
+*.png
 
-# ── 実験・一時スクリプト ─────────────────────────────────────
-test_phase_f.py
-test_phase_g.py
-test_enhanced_agent.py
-analyze_*.py
-apply_*.py
-implement_phase_*.py
-enhance_agent_survival.py
-deep_three_way_comparison.py
-run_and_analyze.py
-autonomous_simulation_monitor.py
-curriculum_learner.py
-
-# ── 実験設定ファイル ─────────────────────────────────────────
-config_quick.yaml
-config_test.yaml
-config_phase_g_quick.yaml
-
-# ── 開発中レポート ───────────────────────────────────────────
-PHASE_*.md
-AGENT_OPTIMIZATION_COMPLETE_REPORT.md
-
-# ── 試験実行マーカー (can/post/rev/run/sim 系) ───────────────
-can*.end
-can*.start
-post*.end
-post*.start
-rev*.end
-rev*.start
-run*.end
-run*.start
-sim*.end
-sim*.start
-sim*_stdout.txt
-sim_hackathon_run.*
-sim_for_video.log
-
-# ── データベース (実験用) ─────────────────────────────────────
-data/
-
-# ── Python キャッシュ ─────────────────────────────────────────
+# ── Python キャッシュ ─────────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
@@ -66,12 +22,12 @@ __pycache__/
 dist/
 build/
 
-# ── 仮想環境 ─────────────────────────────────────────────────
+# ── 仮想環境 ──────────────────────────────────────────────
 venv/
 env/
 .venv/
 
-# ── IDE ──────────────────────────────────────────────────────
+# ── IDE ───────────────────────────────────────────────────
 .idea/
 .vscode/
 *.swp
