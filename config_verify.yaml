@@ -1,0 +1,80 @@
+# Verification config — fast, LLM-free run to confirm 15/15 evacuation
+# DO NOT use for hackathon demo. Use config.yaml (LLM-enabled) after PC reboot.
+#
+# Changes from config.yaml:
+#   use_template_messages: true   → zero LLM message calls
+#   bar_ambiguity_threshold: 0    → zero LLM bar-selection calls
+#   base_url: localhost:11435     → clean Ollama instance (avoids stuck SYSTEM PID 13328)
+# Everything else identical to config.yaml.
+
+simulation:
+  duration: 90
+  half_space_size: 25
+  half_place_size: 5
+
+agents:
+  num_agents: 15
+  communication_radius: 5
+  memory_limit: 20
+  memory_size: 5
+  message_history_limit: 10
+  message_context_size: 3
+
+places:
+  - name: "left_bar"
+    type: "bar"
+    center_x: -15
+    center_y: 0
+    half_size: 5
+    capacity: 12
+  - name: "right_bar"
+    type: "bar"
+    center_x: 15
+    center_y: 0
+    half_size: 5
+    capacity: 10
+
+llm:
+  model: "llama3.2-masa-primary:3b"
+  max_tokens: 120
+  model_smart: "qwen3.5-masa-optimized:4b"
+  max_tokens_smart: 180
+  base_url: "http://localhost:11435"  # clean Ollama (not stuck SYSTEM PID 13328)
+  temperature: 0.5
+  repeat_penalty: 1.1
+  repeat_last_n: 64
+  min_p: 0.05
+  strategy: "local_only"
+
+optimization:
+  use_template_messages: true   # no LLM message calls → pure rule-based messages
+  use_rule_navigation: true
+  bar_ambiguity_threshold: 0    # no LLM bar-selection calls → 0 Ollama calls total
+  use_smart_message_skip: true
+  use_hybrid_model: false
+  use_immediate_warnings: true
+  parallel_workers: 1
+
+fires:
+  - name: "fire_1"
+    start_step: 35
+    intensity: 0.8
+    radius: 15
+    center_x: 15
+    center_y: 10
+  - name: "fire_2"
+    start_step: 45
+    intensity: 0.5
+    radius: 8
+    center_x: -10
+    center_y: -10
+
+visualization:
+  save_frames: true
+  frame_interval: 1
+  output_dir: "output_verify"
+  dpi: 72
+
+logging:
+  level: "INFO"
+  log_file: "simulation_verify.log"

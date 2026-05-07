@@ -1,0 +1,137 @@
+# Simulation Configuration
+
+# Simulation Parameters
+simulation:
+  duration: 90  # Extended: 70→90 to allow full evacuation journey (right_bar→left_bar ~35-40 steps with fire avoidance)
+  half_space_size: 25  # Half of grid size (agents can move in range -25 to +25)
+  half_place_size: 5   # Half of place size (place covers -5 to +5)
+  
+# Agent Parameters
+agents:
+  num_agents: 15  # Increased: 10→15 for richer emergent behavior under double-fire pressure
+  communication_radius: 5  # Radius for agent communication
+  memory_limit: 20  # Maximum number of memory entries to store
+  memory_size: 5  # Number of recent memory entries used in LLM prompt
+  message_history_limit: 10  # Maximum number of received messages to store
+  message_context_size: 3  # Number of recent messages used in LLM prompt
+  
+# Place Parameters (multiple places)
+# Each place must have a type: "bar", "cafe", "library", etc.
+# type is a required field
+places:
+  - name: "left_bar"
+    type: "bar"  # Place type: bar, cafe, library, etc. (required)
+    center_x: -15  # Left side of field
+    center_y: 0
+    half_size: 5  # covers -5 to +5 from center
+    capacity: 12  # Maximum comfortable capacity of this place
+  - name: "right_bar"
+    type: "bar"  # Place type: bar, cafe, library, etc. (required)
+    center_x: 15  # Right side of field
+    center_y: 0
+    half_size: 5  # covers -5 to +5 from center
+    capacity: 10  # Maximum comfortable capacity of this place
+  
+# LLM Parameters - Harmonic Emergence Agent統合
+llm:
+  # Fast model: routine pre-fire social decisions (~2s/call, no think tokens)
+  model: "llama3.2-masa-primary:3b"
+  max_tokens: 100  # Reduced 120→100: saves ~0.2s/call; JSON response fits in 100 tokens
+
+  # Smart model: fire emergency decisions — better reasoning under uncertainty (~6s/call with /no_think)
+  # OllamaBackendSync auto-prepends /no_think for qwen models → compact JSON output
+  model_smart: "qwen3.5-masa-optimized:4b"
+  max_tokens_smart: 180  # /no_think: no think blocks, pure JSON output fits in 180 tok
+
+  base_url: "http://localhost:11435"  # Fresh Ollama instance (port 11435; 11434=stuck SYSTEM process)
+  temperature: 0.5
+  # Anti-repetition parameters
+  repeat_penalty: 1.1
+  repeat_last_n: 64
+  min_p: 0.05
+  strategy: "local_only"  # 完全ローカル運用（コスト¥0）
+
+# Hybrid Intelligence Architecture
+# Separates safety-critical decisions (rules) from social/contextual decisions (LLM)
+optimization:
+  # === Message decisions ===
+  # false: LLM generates genuine contextual messages (recommended for hackathon)
+  # true:  Template messages (faster but lacks LLM intelligence)
+  use_template_messages: false
+
+  # === Action decisions ===
+  # true: Smart hybrid — rules for safety + LLM for ambiguous social navigation
+  # false: Full LLM (slow, ~175 min per run)
+  use_rule_navigation: true
+
+  # === LLM ambiguity threshold for bar selection ===
+  # When agent is outside (no fire) and the two bars are within this distance of each other,
+  # LLM decides which bar to enter based on received messages and context.
+  # Higher = more LLM involvement in navigation (richer behavior, slower).
+  # Lower = more rule-based navigation (faster, less social intelligence).
+  # Recommended: 15 (covers agents in center zone ~30% of field)
+  bar_ambiguity_threshold: 10  # Reduced 15→10: agents within 5 units of equidistance use LLM
+
+  # === Smart LLM message skip ===
+  # true: Skip LLM message call when agent has no nearby receivers OR is stable/idle
+  #       (in_place, no fire perceived, no emergency broadcasts, no fire knowledge)
+  #       Preserves LLM for meaningful moments; eliminates waste on silent agents.
+  # false: Always call LLM for messages (original behavior)
+  use_smart_message_skip: true
+
+  # === Hybrid model routing ===
+  # true: Route LLM calls between fast (llama3.2) and smart (qwen3.5) based on fire context
+  #       fast → pre-fire social chat (no fire_info, no broadcasts, no known_fires)
+  #       smart → fire emergency reasoning (any fire context present)
+  # false: Single model for all decisions (original behavior)
+  use_hybrid_model: false  # Sim10: llama3.2 only — avoid qwen3.5 timeout cascades
+
+  # === Zero-delay fire warning injection (P0-B) ===
+  # true: System-level [SYS-WARN] injected before Phase 1 when agents are inside fire radius.
+  #       Nearby agents receive verified fire coordinates in the same step fire is detected.
+  #       Eliminates multi-step propagation delay for first-responder agents.
+  # false: Fire info spreads only through LLM-generated messages (9+ step delay)
+  use_immediate_warnings: true
+
+  # === Parallel agent dispatch (P2-B) ===
+  # Max threads for parallel Phase 1 / Phase 3 dispatch.
+  # IMPORTANT: Ollama is GPU-serial — only 1 request processed at a time.
+  # parallel_workers=4 caused 4×60s timeout cascade in first run (187s/step).
+  # Set to 1 for Ollama single-GPU. Set to 2 only if running fast+smart on separate GPUs.
+  parallel_workers: 1
+
+  # === Post-evacuation social messaging interval ===
+  # After an agent evacuates to safety, they send survivor check-in messages
+  # every N steps (staggered by agent_id to avoid simultaneous LLM calls).
+  # Lower = more social messages (richer video, slightly slower).
+  # Higher = fewer messages. Recommended: 7-10.
+  social_message_interval: 12
+  
+# Fire Event Parameters (multiple fires supported)
+# Each fire can specify center_x/center_y for fixed position, or omit for random position
+fires:
+  - name: "fire_1"
+    start_step: 35
+    intensity: 0.8
+    radius: 15
+    center_x: 15         # Fire position X (omit for random)
+    center_y: 10          # Fire position Y (omit for random)
+  - name: "fire_2"
+    start_step: 45  # BUG FIX: was 70 (never fired within duration=50); now 45 triggers second evacuation
+    intensity: 0.5
+    radius: 8
+    center_x: -10
+    center_y: -10
+
+# Visualization Parameters
+visualization:
+  save_frames: true
+  frame_interval: 1  # Save frame every step for smooth animation (5→1)
+  output_dir: "output"
+  dpi: 72  # Frame image quality: 150=high(slow), 72=fast(4x speedup), 50=draft
+  
+# Logging
+logging:
+  level: "INFO"
+  log_file: "simulation.log"
+
