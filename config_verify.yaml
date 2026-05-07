@@ -1,10 +1,9 @@
-# Verification config — fast, LLM-free run to confirm 15/15 evacuation
-# DO NOT use for hackathon demo. Use config.yaml (LLM-enabled) after PC reboot.
+# Verification config — fast, template-only run to confirm 15/15 evacuation
+# Use this to quickly verify the simulation works without LLM calls (no Ollama required).
 #
-# Changes from config.yaml:
-#   use_template_messages: true   → zero LLM message calls
-#   bar_ambiguity_threshold: 0    → zero LLM bar-selection calls
-#   base_url: localhost:11435     → clean Ollama instance (avoids stuck SYSTEM PID 13328)
+# Differences from config.yaml:
+#   use_template_messages: true   → rule-based messages, no LLM message calls
+#   bar_ambiguity_threshold: 0    → deterministic bar selection, no LLM calls
 # Everything else identical to config.yaml.
 
 simulation:
@@ -39,7 +38,7 @@ llm:
   max_tokens: 120
   model_smart: "qwen3.5-masa-optimized:4b"
   max_tokens_smart: 180
-  base_url: "http://localhost:11435"  # clean Ollama (not stuck SYSTEM PID 13328)
+  base_url: "http://localhost:11434"  # Ollama server URL (default port; change if needed)
   temperature: 0.5
   repeat_penalty: 1.1
   repeat_last_n: 64

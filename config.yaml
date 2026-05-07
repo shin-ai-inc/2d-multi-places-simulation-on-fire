@@ -43,7 +43,7 @@ llm:
   model_smart: "qwen3.5-masa-optimized:4b"
   max_tokens_smart: 180  # /no_think: no think blocks, pure JSON output fits in 180 tok
 
-  base_url: "http://localhost:11435"  # Fresh Ollama instance (port 11435; 11434=stuck SYSTEM process)
+  base_url: "http://localhost:11434"  # Ollama server URL (default port 11434; change if using a different port)
   temperature: 0.5
   # Anti-repetition parameters
   repeat_penalty: 1.1
